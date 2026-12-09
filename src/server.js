@@ -29,6 +29,10 @@ app.use(
       const allowedOrigins = [
         "https://adm.79king.ai",
         "https://99okcode.pages.dev",
+        "https://code99ok.pages.dev",
+        "https://code79king.pages.dev",
+        "https://codeokking.pages.dev",
+        "https://codekl99.pages.dev",
         "https://79kingcode.pages.dev",
         "https://okkingcode.pages.dev",
         "https://kl99code.pages.dev",
