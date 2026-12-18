@@ -12,7 +12,7 @@ import pageRoutes from "./routes/pageRoutes";
 import manaRoutes from "./routes/manaRoutes";
 import adminLinks from "./routes/adminLinks";
 import emailRoutes from "./routes/emailRoutes";
-import { adminIPWhitelist, adminWhitelist } from "./middleware/adminWhitelist";
+import { adminIPWhitelist } from "./middleware/adminWhitelist";
 import { handleEmail } from "./emailWorker";
 
 const app = new Hono();
@@ -103,7 +103,6 @@ app.use("/api/admin/*", (c, next) => {
 });
 
 app.use("/api/admin/*", adminIPWhitelist);
-//app.use("/api/admin/*", adminWhitelist);
 
 // Các tuyến đường
 app.route("/", pageRoutes);

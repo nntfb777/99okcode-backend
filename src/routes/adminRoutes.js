@@ -197,14 +197,14 @@ admin.get("/stats", async (c) => {
   return c.json({ stats, history: recentHistory.results });
 });
 
-// --- QUẢN LÝ ADMIN ROUTE WHITELIST ---
+// --- QUẢN LÝ ADMIN IP WHITELIST ---
 
 const requireSuperAdmin = (c) => {
   const payload = c.get("jwtPayload");
 
   if (payload?.role !== "superadmin") {
     return c.json(
-      { success: false, message: "Chỉ Super Admin mới được quản lý whitelist" },
+      { success: false, message: "Chỉ Super Admin mới được quản lý IP" },
       403,
     );
   }
@@ -212,14 +212,37 @@ const requireSuperAdmin = (c) => {
   return null;
 };
 
-admin.get("/whitelist", async (c) => {
+const normalizeIP = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase();
+
+const isValidIP = (ip) => {
+  if (!ip || ip.length > 45) return false;
+
+  // IPv4
+  if (!ip.includes(":")) {
+    const parts = ip.split(".");
+    if (parts.length !== 4) return false;
+
+    return parts.every(
+      (part) =>
+        /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255,
+    );
+  }
+
+  // IPv6
+  return /^[0-9a-f:.]+$/i.test(ip) && ip.includes(":");
+};
+
+admin.get("/ip-whitelist", async (c) => {
   const denied = requireSuperAdmin(c);
   if (denied) return denied;
 
   const { results } = await c.env.DB_99OK.prepare(
     `
-      SELECT id, method, route_pattern, description, enabled, created_at
-      FROM admin_route_whitelist
+      SELECT id, ip_address, description, enabled, created_at
+      FROM admin_ip_whitelist
       ORDER BY id DESC
     `,
   ).all();
@@ -227,49 +250,36 @@ admin.get("/whitelist", async (c) => {
   return c.json({ success: true, data: results });
 });
 
-admin.post("/whitelist", async (c) => {
+admin.post("/ip-whitelist", async (c) => {
   const denied = requireSuperAdmin(c);
   if (denied) return denied;
 
   const body = await c.req.json();
-  const method = String(body.method || "")
-    .trim()
-    .toUpperCase();
-  const routePattern = String(body.routePattern || "").trim();
+  const ipAddress = normalizeIP(body.ipAddress);
   const description = String(body.description || "").trim();
 
-  if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-    return c.json({ success: false, message: "HTTP method không hợp lệ" }, 400);
-  }
-
-  if (
-    routePattern.length > 255 ||
-    !/^\/api\/admin\/[A-Za-z0-9_/:?*-]+$/.test(routePattern)
-  ) {
-    return c.json(
-      { success: false, message: "Route pattern không hợp lệ" },
-      400,
-    );
+  if (!isValidIP(ipAddress)) {
+    return c.json({ success: false, message: "Địa chỉ IP không hợp lệ" }, 400);
   }
 
   await c.env.DB_99OK.prepare(
     `
-      INSERT INTO admin_route_whitelist
-        (method, route_pattern, description, enabled)
-      VALUES (?, ?, ?, 1)
-      ON CONFLICT(method, route_pattern)
+      INSERT INTO admin_ip_whitelist
+        (ip_address, description, enabled)
+      VALUES (?, ?, 1)
+      ON CONFLICT(ip_address)
       DO UPDATE SET
         description = excluded.description,
         enabled = 1
     `,
   )
-    .bind(method, routePattern, description)
+    .bind(ipAddress, description)
     .run();
 
   return c.json({ success: true });
 });
 
-admin.patch("/whitelist/:id", async (c) => {
+admin.patch("/ip-whitelist/:id", async (c) => {
   const denied = requireSuperAdmin(c);
   if (denied) return denied;
 
@@ -280,20 +290,22 @@ admin.patch("/whitelist/:id", async (c) => {
     return c.json({ success: false, message: "ID không hợp lệ" }, 400);
   }
 
+  const enabled = body.enabled === 1 ? 1 : 0;
+
   await c.env.DB_99OK.prepare(
     `
-      UPDATE admin_route_whitelist
+      UPDATE admin_ip_whitelist
       SET enabled = ?
       WHERE id = ?
     `,
   )
-    .bind(body.enabled === 1 ? 1 : 0, id)
+    .bind(enabled, id)
     .run();
 
   return c.json({ success: true });
 });
 
-admin.delete("/whitelist/:id", async (c) => {
+admin.delete("/ip-whitelist/:id", async (c) => {
   const denied = requireSuperAdmin(c);
   if (denied) return denied;
 
@@ -303,10 +315,11 @@ admin.delete("/whitelist/:id", async (c) => {
     return c.json({ success: false, message: "ID không hợp lệ" }, 400);
   }
 
-  await c.env.DB_99OK.prepare("DELETE FROM admin_route_whitelist WHERE id = ?")
+  await c.env.DB_99OK.prepare("DELETE FROM admin_ip_whitelist WHERE id = ?")
     .bind(id)
     .run();
 
   return c.json({ success: true });
 });
+
 export default admin;
