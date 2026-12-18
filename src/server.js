@@ -12,8 +12,7 @@ import pageRoutes from "./routes/pageRoutes";
 import manaRoutes from "./routes/manaRoutes";
 import adminLinks from "./routes/adminLinks";
 import emailRoutes from "./routes/emailRoutes";
-import { adminIPWhitelist } from "./middleware/adminIPWhitelist";
-import { adminWhitelist } from "./middleware/adminWhitelist";
+import { adminIPWhitelist, adminWhitelist } from "./middleware/adminWhitelist";
 import { handleEmail } from "./emailWorker";
 
 const app = new Hono();
