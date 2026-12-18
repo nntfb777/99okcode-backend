@@ -104,7 +104,7 @@ app.use("/api/admin/*", (c, next) => {
 });
 
 app.use("/api/admin/*", adminIPWhitelist);
-app.use("/api/admin/*", adminWhitelist);
+//app.use("/api/admin/*", adminWhitelist);
 
 // Các tuyến đường
 app.route("/", pageRoutes);
