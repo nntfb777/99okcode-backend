@@ -33,3 +33,28 @@ CREATE TABLE IF NOT EXISTS emails (
   body TEXT,
   received_at TEXT
 );
+CREATE TABLE IF NOT EXISTS admin_route_whitelist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  method TEXT NOT NULL CHECK (method IN ('GET', 'POST', 'PUT', 'DELETE')),
+  route_pattern TEXT NOT NULL,
+  description TEXT,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(method, route_pattern)
+);
+
+CREATE TABLE IF NOT EXISTS admin_action_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT,
+  role TEXT,
+  method TEXT NOT NULL,
+  route_path TEXT NOT NULL,
+  route_pattern TEXT,
+  site_id TEXT,
+  ip_address TEXT,
+  action_result TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_whitelist_lookup
+ON admin_route_whitelist(enabled, method, route_pattern);

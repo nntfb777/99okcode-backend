@@ -12,7 +12,7 @@ import pageRoutes from "./routes/pageRoutes";
 import manaRoutes from "./routes/manaRoutes";
 import adminLinks from "./routes/adminLinks";
 import emailRoutes from "./routes/emailRoutes";
-
+import { adminWhitelist } from "./middleware/adminWhitelist";
 import { handleEmail } from "./emailWorker";
 
 const app = new Hono();
@@ -52,9 +52,14 @@ const dbSwitcher = async (c, next) => {
   const path = c.req.path;
   const siteId = c.req.header("X-Site-ID");
 
-  if (path.includes("/login") || path.includes("/accounts")) {
+  if (path === "/api/admin/login") {
     c.set("selectedDB", c.env.DB_99OK);
-    return await next();
+    return next();
+  }
+
+  if (path === "/api/admin/accounts") {
+    c.set("selectedDB", c.env.DB_99OK);
+    return next();
   }
 
   // 2. Dựa vào Site ID để chọn Binding tương ứng
@@ -97,6 +102,8 @@ app.use("/api/admin/*", (c, next) => {
   })(c, next);
 });
 
+app.use("/api/admin/*", adminWhitelist);
+
 // Các tuyến đường
 app.route("/", pageRoutes);
 app.route("/api/admin", authRoutes);
@@ -113,7 +120,6 @@ app.onError((err, c) => {
     {
       success: false,
       message: "Đã có lỗi xảy ra tại server Cloudflare",
-      error: err.message,
     },
     500,
   );
