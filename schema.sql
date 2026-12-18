@@ -33,6 +33,17 @@ CREATE TABLE IF NOT EXISTS emails (
   body TEXT,
   received_at TEXT
 );
+CREATE TABLE IF NOT EXISTS admin_ip_whitelist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ip_address TEXT NOT NULL UNIQUE,
+  description TEXT,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_ip_lookup
+ON admin_ip_whitelist(enabled, ip_address);
+
 CREATE TABLE IF NOT EXISTS admin_route_whitelist (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   method TEXT NOT NULL CHECK (method IN ('GET', 'POST', 'PUT', 'DELETE')),

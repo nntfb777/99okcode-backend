@@ -12,6 +12,7 @@ import pageRoutes from "./routes/pageRoutes";
 import manaRoutes from "./routes/manaRoutes";
 import adminLinks from "./routes/adminLinks";
 import emailRoutes from "./routes/emailRoutes";
+import { adminIPWhitelist } from "./middleware/adminIPWhitelist";
 import { adminWhitelist } from "./middleware/adminWhitelist";
 import { handleEmail } from "./emailWorker";
 
@@ -102,6 +103,7 @@ app.use("/api/admin/*", (c, next) => {
   })(c, next);
 });
 
+app.use("/api/admin/*", adminIPWhitelist);
 app.use("/api/admin/*", adminWhitelist);
 
 // Các tuyến đường

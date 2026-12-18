@@ -81,3 +81,38 @@ export const adminWhitelist = async (c, next) => {
 
   return next();
 };
+export const adminIPWhitelist = async (c, next) => {
+  if (c.req.path === "/api/admin/login") {
+    return next();
+  }
+
+  const ipAddress = c.req.header("CF-Connecting-IP")?.trim();
+
+  if (!ipAddress) {
+    return c.json(
+      { success: false, message: "Không thể xác thực địa chỉ truy cập" },
+      403,
+    );
+  }
+
+  const rule = await c.env.DB_99OK.prepare(
+    `
+      SELECT 1
+      FROM admin_ip_whitelist
+      WHERE ip_address = ?
+        AND enabled = 1
+      LIMIT 1
+    `,
+  )
+    .bind(ipAddress)
+    .first();
+
+  if (!rule) {
+    return c.json(
+      { success: false, message: "IP không được phép truy cập" },
+      403,
+    );
+  }
+
+  return next();
+};
