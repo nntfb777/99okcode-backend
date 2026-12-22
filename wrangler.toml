@@ -36,7 +36,7 @@ database_id = "83a1b2e1-74b9-4058-b5f5-0e9b8495c795"
 
 # Khu vực chứa các biến môi trường (Thay thế cho file .env)
 [vars]
-ADMIN_SECRET_KEY = "Admin@123!"
+# ADMIN_SECRET_KEY
 JWT_SECRET = "KhoaBaoMatSieuCap_2026_KhongAiBiet"
 WORKER_API_URL = "https://linksbackend.nnt79g.workers.dev"
 REDIS_URL = "https://creative-crayfish-101001.upstash.io"
